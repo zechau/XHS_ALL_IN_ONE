@@ -770,6 +770,9 @@ export function XhsDraftsPage() {
                         onClick={() => { setOptimizeAssetId(asset.id); setOptimizeModalOpen(true); }}
                         style={{ color: "#1668dc" }}
                       />
+                      <Popconfirm title="移除此视频？" onConfirm={() => handleRemoveAsset(asset.id)}>
+                        <Button type="text" danger size="small" icon={<DeleteOutlined />} />
+                      </Popconfirm>
                     </div>
                   ))}
                 </div>
