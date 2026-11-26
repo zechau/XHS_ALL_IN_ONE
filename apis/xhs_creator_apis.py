@@ -249,7 +249,10 @@ class XHS_Creator_Apis:
                 timeout=REQUEST_TIMEOUT,
             )
             res_json = response.json()
-            success, msg = res_json["success"], res_json["msg"]
+            success = bool(res_json.get("success"))
+            msg = res_json.get("msg") or res_json.get("message") or (
+                "成功" if success else f"话题搜索失败（code={res_json.get('code')}）"
+            )
         except Exception as error:
             res_json = None
             success, msg = False, _log_api_error(error)
@@ -274,7 +277,10 @@ class XHS_Creator_Apis:
                 timeout=REQUEST_TIMEOUT,
             )
             res_json = response.json()
-            success, msg = res_json["success"], res_json["msg"]
+            success = bool(res_json.get("success"))
+            msg = res_json.get("msg") or res_json.get("message") or (
+                "成功" if success else f"地点搜索失败（code={res_json.get('code')}）"
+            )
         except Exception as error:
             res_json = None
             success, msg = False, _log_api_error(error)
@@ -441,7 +447,10 @@ class XHS_Creator_Apis:
                 timeout=REQUEST_TIMEOUT,
             )
             res_json = response.json()
-            success, msg = res_json["success"], res_json["msg"]
+            success = bool(res_json.get("success"))
+            msg = res_json.get("msg") or res_json.get("message") or (
+                "成功" if success else f"文件加密查询失败（code={res_json.get('code')}）"
+            )
         except Exception as error:
             success, msg = False, _log_api_error(error)
         return success, msg, res_json
