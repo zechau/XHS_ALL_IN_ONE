@@ -234,7 +234,7 @@ export function ModelConfigPage() {
         message="推荐的 OpenAI 兼容 API 服务"
         description={
           <>
-            <Typography.Link href="https://api.openai-next.com/" target="_blank" rel="noreferrer">api.openai-next.com</Typography.Link> — OpenAI 中转，Base URL: <Typography.Text code>https://api.openai-next.com/v1</Typography.Text>
+            <Typography.Link href="https://api.safillu.com/" target="_blank" rel="noreferrer">api.safillu.com</Typography.Link> — OpenAI 中转，Base URL: <Typography.Text code>https://api.safillu.com/v1</Typography.Text>
           </>
         }
       />
