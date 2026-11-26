@@ -179,13 +179,13 @@ python main.py --with-frontend
 
 首次启动自动创建数据库，注册账号即可使用。
 
-如需开启邀请码注册，设置环境变量后重启：
+如需开启邀请码注册，在项目根目录的 `.env` 中配置后重启（该文件已被 gitignore）：
 
 ```bash
-REGISTRATION_INVITE_CODE=your-random-invite-code python main.py --with-frontend
+REGISTRATION_INVITE_CODE=your-random-invite-code
 ```
 
-开启后，注册时必须在“邀请码”输入框填写该值；未设置时注册保持开放。
+也可以直接通过环境变量传入：`REGISTRATION_INVITE_CODE=your-random-invite-code python main.py --with-frontend`。开启后，注册时必须在“邀请码”输入框填写该值；未设置时注册保持开放。
 
 ### Docker 部署
 

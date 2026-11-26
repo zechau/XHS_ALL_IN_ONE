@@ -16,6 +16,8 @@ services:
       - ./backend/app/storage/exports:/app/backend/app/storage/exports
     environment:
       - CONFIG_FILE=/app/config/default.yaml
+      # Loaded from the gitignored .env file next to docker-compose.yml
+      - REGISTRATION_INVITE_CODE=${REGISTRATION_INVITE_CODE:-}
       # Override sensitive values via env vars in production:
       # - SECRET_KEY=your-production-secret-key
       # - FERNET_KEY=your-fernet-key

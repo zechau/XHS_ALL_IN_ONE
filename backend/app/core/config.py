@@ -6,10 +6,14 @@ from pathlib import Path
 from typing import Any, Dict
 
 try:
-    from pydantic_settings import BaseSettings, SettingsConfigDict
+    from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
 except ImportError:  # pragma: no cover - handled by dependency installation
     BaseSettings = object
+    PydanticBaseSettingsSource = None
     SettingsConfigDict = dict
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 
 
 def _load_yaml_config() -> Dict[str, Any]:
@@ -24,7 +28,6 @@ def _load_yaml_config() -> Dict[str, Any]:
     except ImportError:
         return {}
 
-    project_root = Path(__file__).resolve().parent.parent.parent.parent
     flat: Dict[str, Any] = {}
 
     # Mapping from nested YAML paths to Settings field names
@@ -57,7 +60,7 @@ def _load_yaml_config() -> Dict[str, Any]:
                 _flatten(value, full_key)
 
     # 1. Load config/default.yaml
-    default_yaml = project_root / "config" / "default.yaml"
+    default_yaml = PROJECT_ROOT / "config" / "default.yaml"
     if default_yaml.exists():
         with open(default_yaml, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
@@ -69,7 +72,7 @@ def _load_yaml_config() -> Dict[str, Any]:
     if config_file:
         config_path = Path(config_file)
         if not config_path.is_absolute():
-            config_path = project_root / config_path
+            config_path = PROJECT_ROOT / config_path
         if config_path.exists():
             with open(config_path, "r", encoding="utf-8") as f:
                 data = yaml.safe_load(f)
@@ -77,6 +80,16 @@ def _load_yaml_config() -> Dict[str, Any]:
                     _flatten(data)
 
     return flat
+
+
+if PydanticBaseSettingsSource is not None:
+
+    class _YamlSettingsSource(PydanticBaseSettingsSource):
+        def get_field_value(self, field, field_name):
+            return _load_yaml_config().get(field_name), field_name, False
+
+        def __call__(self) -> Dict[str, Any]:
+            return _load_yaml_config()
 
 
 class Settings(BaseSettings):
@@ -119,7 +132,25 @@ class Settings(BaseSettings):
     frontend_build_dir: str = "./frontend/dist"
 
     if hasattr(BaseSettings, "model_config"):
-        model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+        model_config = SettingsConfigDict(env_file=str(PROJECT_ROOT / ".env"), env_file_encoding="utf-8", extra="ignore")
+
+        @classmethod
+        def settings_customise_sources(
+            cls,
+            settings_cls,
+            init_settings,
+            env_settings,
+            dotenv_settings,
+            file_secret_settings,
+        ):
+            # Precedence: init args > env vars > .env > YAML > file secrets.
+            return (
+                init_settings,
+                env_settings,
+                dotenv_settings,
+                _YamlSettingsSource(settings_cls),
+                file_secret_settings,
+            )
 
     def model_post_init(self, __context: Any) -> None:
         # Build database_url from component fields if not explicitly set
@@ -156,5 +187,4 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    yaml_values = _load_yaml_config()
-    return Settings(**yaml_values)
+    return Settings()

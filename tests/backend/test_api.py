@@ -357,12 +357,23 @@ def _override_database(tmp_path):
     return get_db
 
 
+def _registration_payload(username: str, password: str = "secret123", **overrides):
+    from backend.app.core.config import get_settings
+
+    payload = {"username": username, "password": password}
+    invite_code = get_settings().registration_invite_code
+    if invite_code:
+        payload["invite_code"] = invite_code
+    payload.update(overrides)
+    return payload
+
+
 def test_auth_register_login_me_and_refresh_use_real_tokens(tmp_path):
     get_db = _override_database(tmp_path)
     try:
         register_response = client.post(
             "/api/auth/register",
-            json={"username": "operator", "password": "secret123"},
+            json=_registration_payload("operator"),
         )
         assert register_response.status_code == 200
         registered = register_response.json()
@@ -404,13 +415,13 @@ def test_auth_rejects_duplicate_user_and_bad_credentials(tmp_path):
     try:
         response = client.post(
             "/api/auth/register",
-            json={"username": "operator", "password": "secret123"},
+            json=_registration_payload("operator"),
         )
         assert response.status_code == 200
 
         duplicate_response = client.post(
             "/api/auth/register",
-            json={"username": "operator", "password": "different123"},
+            json=_registration_payload("operator", "different123"),
         )
         assert duplicate_response.status_code == 400
 
@@ -562,7 +573,7 @@ class FakePhoneLoginAdapter:
 def _register_and_get_access_token(username: str = "operator") -> str:
     response = client.post(
         "/api/auth/register",
-        json={"username": username, "password": "secret123"},
+        json=_registration_payload(username),
     )
     assert response.status_code == 200
     return response.json()["access_token"]
