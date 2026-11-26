@@ -85,7 +85,7 @@ async function login(credentials: api.AuthCredentials): Promise<void> {
   }
 }
 
-async function register(credentials: api.AuthCredentials): Promise<void> {
+async function register(credentials: api.RegisterCredentials): Promise<void> {
   emit({ ...snapshot, error: null });
   try {
     const payload = await api.register(credentials);

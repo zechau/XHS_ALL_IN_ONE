@@ -18,6 +18,7 @@
 #   database.mysql_database -> DATABASE_MYSQL_DATABASE
 #   security.secret_key  -> SECRET_KEY
 #   security.fernet_key  -> FERNET_KEY
+#   security.registration_invite_code -> REGISTRATION_INVITE_CODE
 #   scheduler.enabled    -> SCHEDULER_ENABLED
 #   scheduler.interval_seconds -> SCHEDULER_INTERVAL_SECONDS
 #   frontend.serve_static -> FRONTEND_SERVE_STATIC
@@ -46,6 +47,9 @@ security:
   # Fernet key for encrypting cookies and API keys
   # If empty, auto-derived from secret_key via SHA-256 + base64
   fernet_key: ""
+  # Invite code required when registering.
+  # Empty means registration is open to everyone.
+  registration_invite_code: ""
 
 scheduler:
   # Enable background task scheduler (publish jobs, monitoring refresh)

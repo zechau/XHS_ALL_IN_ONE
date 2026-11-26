@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, inspect, select, text
@@ -421,6 +422,59 @@ def test_auth_rejects_duplicate_user_and_bad_credentials(tmp_path):
 
         missing_auth_response = client.get("/api/auth/me")
         assert missing_auth_response.status_code == 401
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+
+def test_auth_register_requires_configured_invite_code(tmp_path, monkeypatch):
+    from backend.app.api import auth as auth_module
+
+    monkeypatch.setattr(
+        auth_module,
+        "get_settings",
+        lambda: SimpleNamespace(registration_invite_code="invite-secret"),
+    )
+    get_db = _override_database(tmp_path)
+    try:
+        missing_response = client.post(
+            "/api/auth/register",
+            json={"username": "invited", "password": "secret123"},
+        )
+        assert missing_response.status_code == 403
+        assert missing_response.json()["detail"] == "邀请码无效"
+
+        wrong_response = client.post(
+            "/api/auth/register",
+            json={"username": "invited", "password": "secret123", "invite_code": "wrong-code"},
+        )
+        assert wrong_response.status_code == 403
+
+        success_response = client.post(
+            "/api/auth/register",
+            json={"username": "invited", "password": "secret123", "invite_code": " invite-secret "},
+        )
+        assert success_response.status_code == 200
+        assert success_response.json()["user"]["username"] == "invited"
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+
+def test_auth_register_allows_missing_invite_code_when_not_configured(tmp_path, monkeypatch):
+    from backend.app.api import auth as auth_module
+
+    monkeypatch.setattr(
+        auth_module,
+        "get_settings",
+        lambda: SimpleNamespace(registration_invite_code=""),
+    )
+    get_db = _override_database(tmp_path)
+    try:
+        response = client.post(
+            "/api/auth/register",
+            json={"username": "open-operator", "password": "secret123"},
+        )
+        assert response.status_code == 200
+        assert response.json()["user"]["username"] == "open-operator"
     finally:
         app.dependency_overrides.pop(get_db, None)
 

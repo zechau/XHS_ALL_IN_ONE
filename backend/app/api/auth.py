@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import secrets
 from typing import Optional
 
 from pydantic import BaseModel, Field
@@ -7,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from backend.app.core.config import get_settings
 from backend.app.core.database import get_db
 from backend.app.core.deps import get_current_user
 from backend.app.core.security import create_access_token, create_refresh_token, decode_token, hash_password, verify_password
@@ -18,6 +20,10 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 class AuthCredentials(BaseModel):
     username: str = Field(min_length=3, max_length=80)
     password: str = Field(min_length=6, max_length=128)
+
+
+class RegisterRequest(AuthCredentials):
+    invite_code: Optional[str] = Field(default=None, max_length=128)
 
 
 class RefreshRequest(BaseModel):
@@ -50,7 +56,13 @@ def _token_response(user: User) -> dict:
 
 
 @router.post("/register")
-def register(credentials: AuthCredentials, db: Session = Depends(get_db)):
+def register(credentials: RegisterRequest, db: Session = Depends(get_db)):
+    expected_invite_code = get_settings().registration_invite_code
+    if expected_invite_code:
+        provided_invite_code = (credentials.invite_code or "").strip()
+        if not secrets.compare_digest(provided_invite_code, expected_invite_code):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="邀请码无效")
+
     username = credentials.username.strip()
     existing_user = db.scalar(select(User).where(User.username == username))
     if existing_user is not None:

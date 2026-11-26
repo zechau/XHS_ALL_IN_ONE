@@ -1,6 +1,7 @@
 import {
   ArrowRightOutlined,
   DatabaseOutlined,
+  KeyOutlined,
   LockOutlined,
   RadarChartOutlined,
   RobotOutlined,
@@ -53,6 +54,7 @@ export function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -76,7 +78,10 @@ export function LoginPage() {
       if (mode === "login") {
         await auth.login(parsed.data);
       } else {
-        await auth.register(parsed.data);
+        await auth.register({
+          ...parsed.data,
+          invite_code: inviteCode.trim() || undefined,
+        });
       }
       const from = (
         location.state as { from?: { pathname?: string } } | null
@@ -239,6 +244,7 @@ export function LoginPage() {
                 value={mode}
                 onChange={(val) => {
                   setMode(val as AuthMode);
+                  setInviteCode("");
                   setError(null);
                 }}
                 options={[
@@ -274,6 +280,19 @@ export function LoginPage() {
                     size="large"
                   />
                 </Form.Item>
+
+                {mode === "register" && (
+                  <Form.Item label="邀请码" style={{ marginBottom: 16 }}>
+                    <Input
+                      prefix={<KeyOutlined />}
+                      placeholder="如已开启邀请码，请填写"
+                      autoComplete="off"
+                      value={inviteCode}
+                      onChange={(e) => setInviteCode(e.target.value)}
+                      size="large"
+                    />
+                  </Form.Item>
+                )}
 
                 {mode === "register" && (
                   <Form.Item label="确认密码" style={{ marginBottom: 16 }}>

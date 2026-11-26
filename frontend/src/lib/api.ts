@@ -90,6 +90,10 @@ export type AuthCredentials = {
   password: string;
 };
 
+export type RegisterCredentials = AuthCredentials & {
+  invite_code?: string;
+};
+
 export function getAccessToken(): string | null {
   return accessToken;
 }
@@ -157,7 +161,7 @@ export async function login(credentials: AuthCredentials): Promise<AuthPayload> 
   return persistAuthPayload(response.data);
 }
 
-export async function register(credentials: AuthCredentials): Promise<AuthPayload> {
+export async function register(credentials: RegisterCredentials): Promise<AuthPayload> {
   const response = await http.post<AuthPayload>("/auth/register", credentials);
   return persistAuthPayload(response.data);
 }

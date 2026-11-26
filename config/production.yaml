@@ -24,6 +24,9 @@ security:
   # MUST be overridden via SECRET_KEY env var
   secret_key: "CHANGE_ME_VIA_ENV_VAR"
   fernet_key: ""
+  # Set via REGISTRATION_INVITE_CODE env var to require an invite code.
+  # Empty means registration is open to everyone.
+  registration_invite_code: ""
 
 scheduler:
   enabled: true

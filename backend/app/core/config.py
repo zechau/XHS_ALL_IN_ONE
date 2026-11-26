@@ -41,6 +41,7 @@ def _load_yaml_config() -> Dict[str, Any]:
         "database.mysql_database": "database_mysql_database",
         "security.secret_key": "secret_key",
         "security.fernet_key": "fernet_key",
+        "security.registration_invite_code": "registration_invite_code",
         "scheduler.enabled": "scheduler_enabled",
         "scheduler.interval_seconds": "scheduler_interval_seconds",
         "frontend.serve_static": "frontend_serve_static",
@@ -96,6 +97,8 @@ class Settings(BaseSettings):
     # Security
     secret_key: str = "dev-only-change-me"
     fernet_key: str = ""
+    # When non-empty, registration requires this invite code.
+    registration_invite_code: str = ""
 
     # Server
     server_host: str = "0.0.0.0"
